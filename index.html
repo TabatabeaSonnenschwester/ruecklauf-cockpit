@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧭 Rücklauf-Cockpit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E8FBFA; --card:#FFFFFF; --text:#083049; --text2:#4E7285;
+  --accent1:#FF6F61; --accent1-strong:#E14E40; --accent2:#0FA3B1; --accent3:#FFC94D;
+  --dienst:#8172B3; --chip:#FFE9E0; --tipp-bg:#DFF7F5; --line:#BFE8E6;
+  --hero-text:#FFFFFF; --tab-bg:#FFFFFF; --shadow:5px 6px 0 #08304922;
+  --radius-card:20px; --radius-btn:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:60px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header.hero{background:linear-gradient(160deg,#FFC94D 0%,#FF6F61 34%,#0FA3B1 75%,#0F3B57 100%);color:var(--hero-text);padding:24px 0 0;position:relative}
+.hero-inner{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.hero h1{font-size:26px;font-weight:900;display:flex;align-items:center;gap:8px}
+.hero .stand{font-size:13px;opacity:.9;margin-top:2px}
+.hero .mini-btn{font:inherit;font-size:12px;font-weight:700;border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}
+.workload{display:flex;align-items:center;gap:16px;margin:16px 0 8px;flex-wrap:wrap;max-width:1100px;padding:0 16px}
+.workload .big{font-size:56px;font-weight:900;line-height:1;text-shadow:2px 3px 0 rgba(8,48,73,.25)}
+.workload .label{font-size:16px;font-weight:900}
+.workload .sub{font-size:13px;opacity:.9}
+.hero-block{max-width:1100px;margin:0 auto}
+.wavebox{position:relative;height:74px;overflow:hidden}
+.wave{position:absolute;bottom:-2px;left:0;width:200%;height:100%;animation:drift 9s linear infinite}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.surfer{position:absolute;font-size:30px;left:22%;top:2px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(7px) rotate(5deg)}}
+nav.tabs{display:flex;gap:8px;max-width:1100px;margin:-1px auto 0;padding:10px 16px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:2px solid var(--line)}
+nav.tabs button{flex:1;border:0;background:var(--tab-bg);color:var(--text);font:inherit;font-weight:700;font-size:15px;padding:10px 8px;border-radius:var(--radius-btn);cursor:pointer;box-shadow:0 2px 0 #08304922}
+nav.tabs button.active{background:var(--accent1);color:#fff}
+section.pane{display:none;padding-top:16px}
+section.pane.active{display:block}
+.card{background:var(--card);border-radius:var(--radius-card);box-shadow:var(--shadow);padding:16px;margin-bottom:12px;border:3px solid #083049}
+h2.sect{font-size:17px;font-weight:900;margin:20px 0 10px;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,var(--accent2),transparent);color:#fff;padding:6px 14px;border-radius:999px}
+.lp-card{border-top:8px solid var(--accent1)}
+.lp-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.lp-title{font-size:17px;font-weight:900}
+.frist{font-size:13px;font-weight:700;color:var(--accent1-strong);white-space:nowrap}
+.badges{margin:4px 0 8px;display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--chip);color:var(--text)}
+.badge.dienst{background:var(--dienst);color:#fff}
+.badge.neutral{background:#E4F2F1}
+.tipp{background:var(--tipp-bg);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:6px}
+.tipp b{color:var(--accent1-strong)}
+.verwandt{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.verwandt span{border:1.5px dashed var(--accent2);color:var(--accent2);padding:2px 10px;border-radius:999px;font-weight:700}
+details{margin-bottom:10px}
+details summary{cursor:pointer;font-weight:900;font-size:15px;padding:12px 16px;background:var(--card);border-radius:var(--radius-card);box-shadow:var(--shadow);list-style:none;display:flex;justify-content:space-between;border:3px solid #083049}
+details summary::after{content:"▾";color:var(--accent1)}
+details[open] summary::after{content:"▴"}
+details .inner{padding:8px 16px}
+.mini{font-size:14px;padding:7px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px;justify-content:space-between;align-items:baseline}
+.mini:last-child{border-bottom:0}
+.mini .when{font-size:12px;color:var(--text2);white-space:nowrap}
+.done{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.done:last-child{border-bottom:0}
+.done .d{font-size:12px;color:var(--text2);min-width:52px}
+.chart-row{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.chart-row{grid-template-columns:1fr 1fr}}
+.chart-title{font-size:14px;font-weight:900;margin-bottom:8px}
+.liegt{font-size:11px;font-weight:700;background:var(--accent1);color:#fff;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.verlauf-tag{font-size:13px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.verlauf-tag b{display:block;font-size:12px;color:var(--text2)}
+.seg{display:flex;gap:8px;margin-top:8px}
+.seg button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:12px 6px;border-radius:var(--radius-btn);border:2px solid var(--accent2);background:transparent;color:var(--accent2);cursor:pointer}
+.seg button.sel{background:var(--accent2);color:#fff}
+.fb-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.fb-row:last-child{border-bottom:0}
+.thumbs{white-space:nowrap}
+.thumbs button{font-size:18px;background:#E4F2F1;border:0;border-radius:999px;width:38px;height:38px;cursor:pointer;margin-left:6px}
+.thumbs button.sel{background:var(--accent3)}
+textarea,input[type=email],input[type=password]{width:100%;font:inherit;font-size:15px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--text)}
+textarea{resize:vertical;min-height:70px}
+.btn{display:inline-block;margin-top:10px;font:inherit;font-weight:900;font-size:15px;background:var(--accent1);color:#fff;border:0;border-radius:var(--radius-btn);padding:12px 22px;cursor:pointer;box-shadow:3px 4px 0 #08304933}
+.btn.ghost{background:transparent;color:var(--accent1-strong);border:2px solid var(--accent1);box-shadow:none}
+.queue{margin-top:14px;font-size:13px;background:var(--tipp-bg);border-radius:12px;padding:10px 12px}
+.queue b{color:var(--accent1-strong)}
+.hinweis{font-size:13px;color:var(--text2)}
+footer{text-align:center;font-size:12px;color:var(--text2);margin-top:28px}
+footer a{color:var(--accent2)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#083049;color:#fff;font-size:14px;font-weight:700;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .3s;z-index:50;pointer-events:none}
+.toast.show{opacity:1}
+/* Login */
+#login-screen{position:fixed;inset:0;background:linear-gradient(160deg,#FFC94D 0%,#FF6F61 34%,#0FA3B1 75%,#0F3B57 100%);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
+.login-card{background:#fff;border:3px solid #083049;border-radius:24px;box-shadow:6px 8px 0 #08304955;max-width:380px;width:100%;padding:24px}
+.login-card h1{font-size:22px;font-weight:900;margin-bottom:4px}
+.login-card p{font-size:13px;color:var(--text2);margin-bottom:14px}
+.login-card label{font-size:12px;font-weight:700;color:var(--text2);display:block;margin:10px 0 4px}
+#login-msg{font-size:13px;margin-top:10px;font-weight:700}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <h1>🧭 Rücklauf-Cockpit</h1>
+    <p>Deine Meta-Ebene über dem Mem-Becken. Bitte anmelden – beim allerersten Mal „Registrieren" mit deiner E-Mail.</p>
+    <label for="li-email">E-Mail</label>
+    <input type="email" id="li-email" autocomplete="username" placeholder="tabealuettmer@googlemail.com">
+    <label for="li-pass">Passwort</label>
+    <input type="password" id="li-pass" autocomplete="current-password" placeholder="••••••••">
+    <button class="btn" onclick="doLogin()">Anmelden</button>
+    <button class="btn ghost" onclick="doSignup()">Registrieren (einmalig)</button>
+    <div id="login-msg"></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>🧭 Rücklauf-Cockpit</h1>
+      <div class="stand" id="stand">lädt …</div>
+    </div>
+    <div>
+      <button class="mini-btn" onclick="loadAll()">↻ aktualisieren</button>
+      <button class="mini-btn" onclick="doLogout()">abmelden</button>
+    </div>
+  </div>
+  <div class="hero-block"><div class="workload" id="workload"></div></div>
+  <div class="wavebox">
+    <span class="surfer" id="surfer">🏄‍♀️</span>
+    <svg class="wave" viewBox="0 0 1200 74" preserveAspectRatio="none">
+      <path d="M0,30 C150,60 300,0 450,30 C600,60 750,0 900,30 C1050,60 1200,0 1200,30 L1200,74 L0,74 Z" fill="#E8FBFA"/>
+    </svg>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="active" onclick="tab(event,'heute')">Heute</button>
+  <button onclick="tab(event,'historie')">Historie</button>
+  <button onclick="tab(event,'supps')">💊</button>
+  <button onclick="tab(event,'steuer')">Steuerpult</button>
+</nav>
+
+<div class="wrap">
+<section id="heute" class="pane active"><div id="heute-inhalt"></div></section>
+<section id="historie" class="pane"><div id="historie-inhalt"></div></section>
+<section id="supps" class="pane"><div id="supps-inhalt"></div></section>
+<section id="steuer" class="pane"><div id="steuer-inhalt"></div></section>
+<footer>Rücklauf-Cockpit · aktualisiert sich mit jedem Morgen-Lauf (≈ 6:35 Uhr) · Eiliger? Schreib „Rücklauf" in einen Claude-Chat</footer>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const SUPA_URL = "https://jsfxnmbqsmoisggubkum.supabase.co";
+const SUPA_KEY = "sb_publishable_aiQzsDWOoqJgLRzrpVGZWQ_O-VBQJod";
+const DEMO = new URLSearchParams(location.search).has('demo');
+let db = null, RUNS = [], QUEUE = [], PLAN = [], SLOG = [];
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dstr = iso => new Date(iso).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
+const dshort = iso => new Date(iso).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+function tab(e,id){document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));e.target.classList.add('active');}
+
+/* ---------- Auth ---------- */
+async function initAuth(){
+  if (DEMO) { RUNS = demoRuns(); QUEUE = []; demoSupps(); showApp(); renderAll(); return; }
+  if (!window.supabase) { const m=document.getElementById('login-msg'); m.style.color='#E14E40'; m.textContent='Verbindungs-Bibliothek konnte nicht laden – Internet prüfen und Seite neu laden.'; return; }
+  db = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+  const { data:{ session } } = await db.auth.getSession();
+  if (session) { showApp(); await loadAll(); }
+  db.auth.onAuthStateChange((ev, sess) => {
+    if (ev === 'SIGNED_IN' && sess) { showApp(); loadAll(); }
+    if (ev === 'SIGNED_OUT') { location.reload(); }
+  });
+}
+function showApp(){document.getElementById('login-screen').classList.add('hidden');document.getElementById('app').classList.remove('hidden');}
+async function doLogin(){
+  const m=document.getElementById('login-msg');m.style.color='#E14E40';m.textContent='';
+  const { error } = await db.auth.signInWithPassword({ email: v('li-email'), password: v('li-pass') });
+  if (error) m.textContent = 'Anmeldung fehlgeschlagen: ' + error.message;
+}
+async function doSignup(){
+  const m=document.getElementById('login-msg');m.style.color='#E14E40';m.textContent='';
+  const { data, error } = await db.auth.signUp({ email: v('li-email'), password: v('li-pass') });
+  if (error) { m.textContent = 'Registrierung fehlgeschlagen: ' + error.message; return; }
+  if (data.session) return; // direkt eingeloggt
+  m.style.color = '#0B7C87';
+  m.textContent = '📬 Fast geschafft: Bestätigungs-Mail ist unterwegs. Link anklicken, dann hier anmelden.';
+}
+async function doLogout(){ if (db) await db.auth.signOut(); }
+const v = id => document.getElementById(id).value.trim();
+
+/* ---------- Daten laden ---------- */
+async function loadAll(){
+  const r1 = await db.from('ruecklauf_runs').select('*').order('run_at',{ascending:false}).limit(90);
+  const r2 = await db.from('rueckkanal_queue').select('*').order('created_at',{ascending:false}).limit(40);
+  const r3 = await db.from('supplement_plan').select('name,typ,dosis,einheit,timing,status,wechselwirkungs_check').order('name');
+  const r4 = await db.from('supplement_log').select('datum,einnahmen,befinden,alkohol,notiz,erfasst').order('datum',{ascending:false}).limit(42);
+  if (r1.error || r2.error) { toast('Fehler beim Laden: ' + (r1.error||r2.error).message); return; }
+  RUNS = r1.data; QUEUE = r2.data;
+  PLAN = r3.error ? [] : r3.data; SLOG = r4.error ? [] : r4.data;
+  renderAll();
+}
+
+/* ---------- Rendern ---------- */
+function renderAll(){ renderKopf(); renderHeute(); renderHistorie(); renderSupps(); renderSteuer(); }
+
+function stufeInfo(w){
+  const s = (w?.stufe||'').toLowerCase();
+  if (s.includes('sturm')) return {emoji:'⛈️',label:'Sturmwarnung'};
+  if (s.includes('ruhig')) return {emoji:'🌊',label:'Ruhige See'};
+  return {emoji:'🌊🌊',label:'Wellengang'};
+}
+
+function renderKopf(){
+  const el = document.getElementById('workload'), st = document.getElementById('stand');
+  if (!RUNS.length){ st.textContent='Noch kein Lauf angekommen'; el.innerHTML='<div class="label">Der erste Morgen-Lauf legt hier ab – schau nach 6:35 Uhr wieder rein! 🌅</div>'; return; }
+  const run = RUNS[0], w = run.payload.workload||{}, si = stufeInfo(w);
+  st.textContent = 'Stand: ' + dstr(run.run_at) + ' · ' + new Date(run.run_at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}) + ' Uhr · Lauf Nr. ' + RUNS.length + (DEMO?' · DEMO':'');
+  el.innerHTML = '<div class="big">'+esc(w.offen ?? '–')+'</div><div><div class="label">'+si.emoji+' '+si.label+'</div>'+
+    '<div class="sub">offene Notizen · '+(run.payload.landepiste||[]).length+' auf der Landepiste'+
+    (w.zugaenge!=null?' · +'+w.zugaenge+' neu, '+(w.erledigte??0)+' erledigt seit letztem Lauf':'')+'</div></div>';
+}
+
+function lpCard(e){
+  return '<div class="card lp-card"><div class="lp-head"><span class="lp-title">'+esc(e.titel)+'</span>'+
+    (e.frist?'<span class="frist">'+esc(e.frist)+'</span>':'')+'</div><div class="badges">'+
+    (e.dienst?'<span class="badge dienst">Dienst</span>':'')+
+    (e.einordnung?'<span class="badge">'+esc(e.einordnung)+'</span>':'')+'</div>'+
+    (e.tipp?'<div class="tipp">👟 <b>Erster Handgriff:</b> '+esc(e.tipp)+'</div>':'')+
+    ((e.verwandte&&e.verwandte.length)?'<div class="verwandt">'+e.verwandte.map(x=>'<span>🔗 '+esc(x)+'</span>').join('')+'</div>':'')+
+    '</div>';
+}
+const miniRow = e => '<div class="mini"><span>'+esc(e.titel)+(e.dienst?' <span class="badge dienst">Dienst</span>':'')+'</span><span class="when">'+esc(e.wann||'')+'</span></div>';
+
+function renderHeute(){
+  const el = document.getElementById('heute-inhalt');
+  if (!RUNS.length){ el.innerHTML='<div class="card"><b>Noch keine Daten.</b><br><span class="hinweis">Morgen früh nach 6:35 Uhr steht hier dein erster sortierter Überblick. Das Becken in Mem füllst du wie gewohnt.</span></div>'; return; }
+  const p = RUNS[0].payload; let h='';
+  h += '<h2 class="sect">🛬 Landepiste</h2><span class="badge neutral">'+(p.landepiste||[]).length+' von max. 4</span>';
+  h += (p.landepiste||[]).map(lpCard).join('') || '<div class="card">Landepiste leer – freie Bahn! 🎉</div>';
+  if (p.analyse_antworten && p.analyse_antworten.length){
+    h += '<h2 class="sect">🔍 Deine Analyse-Antworten</h2>';
+    h += p.analyse_antworten.map(a=>'<div class="card" style="border-top:8px solid var(--accent3)"><b>„'+esc(a.frage)+'"</b><br><span style="font-size:14px">'+esc(a.antwort)+'</span></div>').join('');
+  }
+  h += '<h2 class="sect">🗓️ Der Rest des Beckens</h2>';
+  const grp = [['🌤️ Bald', p.bald],['🗺️ Landkarte', p.landkarte],['🅿️ Parkplatz', p.parkplatz]];
+  h += grp.map(([t,arr]) => '<details><summary>'+t+' · '+((arr||[]).length)+' Einträge</summary><div class="inner">'+
+       ((arr||[]).map(miniRow).join('')||'<div class="mini">leer</div>')+'</div></details>').join('');
+  el.innerHTML = h;
+}
+
+function renderHistorie(){
+  const el = document.getElementById('historie-inhalt');
+  if (!RUNS.length){ el.innerHTML='<div class="card hinweis">Historie wächst mit jedem Lauf.</div>'; return; }
+  let h='';
+  // Erledigt-Archiv
+  const done=[]; RUNS.forEach(r => (r.payload.erledigt||[]).forEach(t => done.push({d:r.run_at, t:(typeof t==='string')?t:t.titel})));
+  h += '<h2 class="sect">🏆 Erledigt-Archiv</h2><span class="badge neutral">'+done.length+' gesammelt</span><div class="card">';
+  h += done.slice(0,25).map(x=>'<div class="done"><span class="d">'+dshort(x.d)+'</span><span>✅ '+esc(x.t)+'</span></div>').join('') || '<span class="hinweis">Noch nichts – kommt!</span>';
+  h += '</div>';
+  // Landepisten-Verlauf mit "liegt seit"
+  h += '<h2 class="sect">🛬 Landepisten-Verlauf</h2><div class="card">';
+  h += RUNS.slice(0,10).map((r,i)=>{
+    const items=(r.payload.landepiste||[]).map(e=>{
+      let n=1; for(let j=i+1;j<RUNS.length;j++){ if((RUNS[j].payload.landepiste||[]).some(x=>x.titel===e.titel)) n++; else break; }
+      return esc(e.titel)+(n>1?' <span class="liegt">Tag '+n+'</span>':'');
+    });
+    return '<div class="verlauf-tag"><b>'+dstr(r.run_at)+'</b>'+(items.join(' · ')||'leer')+'</div>';
+  }).join('');
+  h += '</div>';
+  // Trends
+  const rev=[...RUNS].reverse();
+  h += '<h2 class="sect">📈 Trends</h2><div class="chart-row">';
+  h += '<div class="card"><div class="chart-title">Beckengröße (offene Notizen)</div>'+lineChart(rev.map(r=>({x:dshort(r.run_at), y:r.payload.workload?.offen??0})))+'</div>';
+  h += '<div class="card"><div class="chart-title">Zugänge 🆚 Erledigte pro Lauf</div>'+barChart(rev.map(r=>({x:dshort(r.run_at), a:r.payload.workload?.zugaenge??0, b:r.payload.workload?.erledigte??0})))+'</div>';
+  h += '</div>';
+  el.innerHTML = h;
+}
+
+function lineChart(pts){
+  if(!pts.length) return '<span class="hinweis">noch keine Daten</span>';
+  pts = pts.slice(-14);
+  const W=300,H=120,pad=14,max=Math.max(...pts.map(p=>p.y),1);
+  const X=i=>pts.length===1?W/2:pad+i*(W-2*pad)/(pts.length-1), Y=y=>H-24-(y/max)*(H-46);
+  let s='<svg viewBox="0 0 300 120" style="width:100%">';
+  if(pts.length>1) s+='<polyline points="'+pts.map((p,i)=>X(i)+','+Y(p.y)).join(' ')+'" fill="none" stroke="#0FA3B1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+  const last=pts[pts.length-1];
+  s+='<circle cx="'+X(pts.length-1)+'" cy="'+Y(last.y)+'" r="5" fill="#FF6F61"/>';
+  s+='<text x="'+X(pts.length-1)+'" y="'+(Y(last.y)-10)+'" font-size="12" font-weight="900" fill="#083049" text-anchor="middle">'+last.y+'</text>';
+  const step=Math.max(1,Math.ceil(pts.length/7));
+  pts.forEach((p,i)=>{ if(i%step===0||i===pts.length-1) s+='<text x="'+X(i)+'" y="112" font-size="10" fill="#4E7285" text-anchor="middle">'+p.x+'</text>'; });
+  return s+'</svg>';
+}
+function barChart(pts, mitLegende){
+  if (mitLegende === undefined) mitLegende = true;
+  if(!pts.length) return '<span class="hinweis">noch keine Daten</span>';
+  pts = pts.slice(-7);
+  const W=300,H=120,max=Math.max(...pts.map(p=>Math.max(p.a,p.b)),1);
+  const grpW=(W-20)/pts.length, bw=Math.min(14,grpW/2-3);
+  let s='<svg viewBox="0 0 300 120" style="width:100%">';
+  pts.forEach((p,i)=>{
+    const x0=10+i*grpW+grpW/2;
+    const ha=(p.a/max)*(H-50), hb=(p.b/max)*(H-50);
+    s+='<rect x="'+(x0-bw-1.5)+'" y="'+(H-20-ha)+'" width="'+bw+'" height="'+Math.max(ha,2)+'" rx="5" fill="#0FA3B1"/>';
+    s+='<rect x="'+(x0+1.5)+'" y="'+(H-20-hb)+'" width="'+bw+'" height="'+Math.max(hb,2)+'" rx="5" fill="#FFC94D"/>';
+    s+='<text x="'+x0+'" y="112" font-size="10" fill="#4E7285" text-anchor="middle">'+p.x+'</text>';
+  });
+  if (mitLegende){
+    s+='<rect x="12" y="4" width="10" height="10" rx="3" fill="#0FA3B1"/><text x="26" y="13" font-size="10" fill="#4E7285">neu</text>';
+    s+='<rect x="58" y="4" width="10" height="10" rx="3" fill="#FFC94D"/><text x="72" y="13" font-size="10" fill="#4E7285">erledigt</text>';
+  }
+  return s+'</svg>';
+}
+
+/* ---------- 💊 Supplements ---------- */
+function wwBadge(s){
+  if (s==='aerztlich_bestaetigt') return '<span class="badge" style="background:#CFF3D6">WW ärztlich ✓</span>';
+  if (s==='recherchiert') return '<span class="badge" style="background:#FFF0C2">WW recherchiert</span>';
+  return '<span class="badge" style="background:var(--chip)">WW offen</span>';
+}
+function renderSupps(){
+  const el = document.getElementById('supps-inhalt');
+  const aktiv = PLAN.filter(p=>p.status==='aktiv');
+  const rest  = PLAN.filter(p=>p.status!=='aktiv' && p.status!=='beendet');
+  const logAsc = [...SLOG].sort((a,b)=>a.datum<b.datum?-1:1);
+  let h='';
+  // Aktiver Plan
+  h += '<h2 class="sect">💊 Aktiver Plan</h2><span class="badge neutral">'+aktiv.length+' Mittel</span><div class="card">';
+  h += aktiv.map(p=>'<div class="mini"><span><b>'+esc(p.name)+'</b>'+(p.typ==='medikament'?' <span class="badge dienst">Medikament</span>':'')+
+       (p.dosis?' · '+esc(p.dosis)+' '+esc(p.einheit||''):'')+(p.timing?' · '+esc(p.timing):'')+'</span><span>'+wwBadge(p.wechselwirkungs_check)+'</span></div>').join('')
+       || '<span class="hinweis">Noch kein aktiver Plan – der Supplement-Kompass hilft beim Aufbau.</span>';
+  h += '</div>';
+  if (rest.length) h += '<details><summary>🧪 Kandidaten & Pausiert · '+rest.length+'</summary><div class="inner">'+
+       rest.map(p=>'<div class="mini"><span>'+esc(p.name)+' <span class="badge neutral">'+esc(p.status)+'</span></span><span>'+wwBadge(p.wechselwirkungs_check)+'</span></div>').join('')+'</div></details>';
+  // 7-Tage-Raster
+  h += '<h2 class="sect">🗓️ Letzte 7 Tage</h2><div class="card" style="overflow-x:auto">';
+  if (!logAsc.length){
+    h += '<span class="hinweis">Noch keine 💊-Tagesnotiz verbucht. Abends einfach eine Notiz mit 💊 in Mem sprechen („💊 alles ✅, Energie 7") – der tägliche Rücklauf verbucht sie hier.</span>';
+  } else {
+    const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return d.toISOString().slice(0,10);});
+    const byDate=Object.fromEntries(logAsc.map(l=>[l.datum,l]));
+    h += '<table style="border-collapse:collapse;font-size:13px;width:100%"><tr><th style="text-align:left;padding:4px 6px"></th>'+
+         days.map(d=>'<th style="padding:4px 6px;font-size:11px;color:var(--text2)">'+d.slice(8,10)+'.'+d.slice(5,7)+'.</th>').join('')+'</tr>';
+    h += aktiv.map(p=>'<tr><td style="padding:4px 6px;white-space:nowrap"><b>'+esc(p.name)+'</b></td>'+
+         days.map(d=>{const l=byDate[d];let z='–';
+           if(l && l.einnahmen && Object.prototype.hasOwnProperty.call(l.einnahmen,p.name)) z=l.einnahmen[p.name]?'✅':'❌';
+           return '<td style="text-align:center;padding:4px 6px">'+z+'</td>';}).join('')+'</tr>').join('');
+    h += '</table><div class="hinweis" style="margin-top:6px">– = nicht erfasst (heißt nie „nicht genommen")</div>';
+  }
+  h += '</div>';
+  // Adhärenz + Befinden + Alkohol (erst mit Daten)
+  if (logAsc.length){
+    h += '<h2 class="sect">📊 Adhärenz (28 Tage)</h2><div class="card">';
+    h += aktiv.map(p=>{
+      const rel=logAsc.filter(l=>l.einnahmen && Object.prototype.hasOwnProperty.call(l.einnahmen,p.name));
+      const gen=rel.filter(l=>l.einnahmen[p.name]).length;
+      const pct=rel.length?Math.round(100*gen/rel.length):null;
+      return '<div class="mini"><span>'+esc(p.name)+'</span><span>'+(pct===null?'<span class="hinweis">keine Daten</span>':
+        '<b>'+pct+'%</b> <span class="hinweis">('+gen+'/'+rel.length+' erfassten Tagen)</span>')+'</span></div>';
+    }).join('');
+    h += '</div>';
+    const dims=[...new Set(logAsc.flatMap(l=>Object.keys(l.befinden||{})))];
+    if (dims.length || logAsc.some(l=>l.alkohol!=null)){
+      h += '<h2 class="sect">📈 Befinden & Alkohol</h2><div class="chart-row">';
+      dims.slice(0,3).forEach(dim=>{
+        const pts=logAsc.filter(l=>l.befinden && l.befinden[dim]!=null).map(l=>({x:l.datum.slice(8,10)+'.'+l.datum.slice(5,7)+'.', y:Number(l.befinden[dim])}));
+        if (pts.length) h += '<div class="card"><div class="chart-title">'+esc(dim)+' (1–10)</div>'+lineChart(pts)+'</div>';
+      });
+      const alk=logAsc.filter(l=>l.alkohol!=null).map(l=>({x:l.datum.slice(8,10)+'.'+l.datum.slice(5,7)+'.', a:Number(l.alkohol), b:0}));
+      if (alk.length) h += '<div class="card"><div class="chart-title">🍺 Alkohol (Einheiten/Tag)</div>'+barChart(alk,false)+'</div>';
+      h += '</div>';
+    }
+    h += '<div class="hinweis" style="margin-top:4px">Dein n=1-Selbstexperiment · für Korrelations-Auswertungen: Check-in im Chat.</div>';
+  }
+  el.innerHTML = h;
+}
+
+function renderSteuer(){
+  const el = document.getElementById('steuer-inhalt');
+  const offen = QUEUE.filter(q=>q.status==='offen');
+  const pendEnergie = offen.find(q=>q.typ==='energie');
+  let h='';
+  h += '<h2 class="sect">🔋 Energie für morgen</h2><div class="card">'+
+    '<span style="font-size:14px">Wie viel Welle verträgt der Tag? Der nächste Lauf richtet die Landepiste danach aus.</span>'+
+    '<div class="seg">'+
+    ['sturm|⛈️ Sturm-Tag|volle 4','normal|🌊 Normal|3 Dinge','sparflamme|🕯️ Sparflamme|2 kleine'].map(o=>{
+      const [k,l,s]=o.split('|');
+      return '<button '+(pendEnergie?.payload?.stufe===k?'class="sel"':'')+' onclick="sendEnergie(this,\''+k+'\')">'+l+'<br><small>'+s+'</small></button>';
+    }).join('')+'</div></div>';
+  // Feedback
+  const p = RUNS[0]?.payload||{};
+  const rows=[...(p.landepiste||[]).map(e=>({t:e.titel,z:'Landepiste'})),
+              ...(p.bald||[]).slice(0,2).map(e=>({t:e.titel,z:'Bald'})),
+              ...(p.parkplatz||[]).slice(0,2).map(e=>({t:e.titel,z:'Parkplatz'}))];
+  h += '<h2 class="sect">👍 Sortier-Feedback</h2><div class="card">'+
+    '<span style="font-size:14px">Stimmt die Einordnung? Dein Daumen kalibriert den nächsten Lauf.</span>'+
+    (rows.map((r,i)=>'<div class="fb-row"><span>'+esc(r.t)+' → '+r.z+'</span><span class="thumbs">'+
+      '<button onclick="sendFeedback(this,'+i+',\'passt\')">👍</button>'+
+      '<button onclick="sendFeedback(this,'+i+',\'daneben\')">👎</button></span></div>').join('')||'<div class="hinweis" style="margin-top:8px">Kommt mit dem ersten Lauf.</div>')+'</div>';
+  window._fbRows = rows;
+  // Analyse
+  h += '<h2 class="sect">🔍 Analyse anfordern</h2><div class="card">'+
+    '<textarea id="analyse-text" placeholder="z. B. „Warum schiebe ich den Gedankensammler seit einer Woche?“ oder „Bündle die drei Mindbow-Notizen“"></textarea>'+
+    '<button class="btn" onclick="sendAnalyse()">Ab in die Warteschlange</button>';
+  h += '<div class="queue">'+(offen.length?('⏳ <b>'+offen.length+' Eintrag'+(offen.length>1?'e':'')+'</b> wartet'+(offen.length>1?'en':'')+' auf den nächsten Lauf (morgen ≈ 6:35 Uhr).'):'✨ Warteschlange leer.')+' Eiliger? Schreib „Rücklauf" in einen Chat.</div>';
+  const fertig = QUEUE.filter(q=>q.status!=='offen').slice(0,3);
+  if (fertig.length) h += '<div class="hinweis" style="margin-top:8px"><b>Zuletzt umgesetzt:</b><br>'+fertig.map(q=>'✔️ '+esc(q.typ)+' vom '+dshort(q.created_at)+(q.ergebnis?' – '+esc(q.ergebnis):'')).join('<br>')+'</div>';
+  h += '</div>';
+  el.innerHTML = h;
+}
+
+/* ---------- Rückkanal ---------- */
+async function qInsert(typ, payload){
+  if (DEMO) { toast('Demo-Modus: nichts gespeichert'); return true; }
+  const { error } = await db.from('rueckkanal_queue').insert({ typ, payload });
+  if (error) { toast('Fehler: '+error.message); return false; }
+  return true;
+}
+async function sendEnergie(btn, stufe){
+  if (await qInsert('energie', { stufe })) {
+    btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel');
+    toast('🔋 Notiert – gilt für den nächsten Lauf'); refreshQueueSoft();
+  }
+}
+async function sendFeedback(btn, i, urteil){
+  const r = window._fbRows[i];
+  if (await qInsert('feedback', { eintrag:r.t, zuordnung:r.z, urteil })) {
+    btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel');
+    toast(urteil==='passt'?'👍 Feedback gespeichert':'👎 Feedback gespeichert – der Lauf sortiert um'); refreshQueueSoft();
+  }
+}
+async function sendAnalyse(){
+  const t = document.getElementById('analyse-text').value.trim();
+  if (!t) { toast('Erst eine Frage eintippen 😉'); return; }
+  if (await qInsert('analyse', { frage: t })) {
+    document.getElementById('analyse-text').value='';
+    toast('🔍 In der Warteschlange – Antwort kommt mit dem nächsten Lauf'); refreshQueueSoft();
+  }
+}
+async function refreshQueueSoft(){
+  if (DEMO) return;
+  const r = await db.from('rueckkanal_queue').select('*').order('created_at',{ascending:false}).limit(40);
+  if (!r.error){ QUEUE=r.data; /* nur Queue-Anzeige aktualisieren, ohne Buttons zu zerstören */ }
+}
+
+/* ---------- Demo-Daten ---------- */
+function demoRuns(){
+  const mk=(d,off,zu,er,lp)=>({run_at:d, payload:{workload:{offen:off,stufe:off>15?'sturm':(off<=8?'ruhig':'wellengang'),zugaenge:zu,erledigte:er},
+    landepiste:lp, bald:[{titel:'Screenshot-Test in Mem',wann:'diese Woche'},{titel:'Grenze dienstlich/privat',dienst:true,wann:'bis Tag 7'}],
+    landkarte:[{titel:'Große Zusammenführung Sammelorte',wann:'nach Tag 7'}], parkplatz:[{titel:'Tattoo-Ideen sichten',wann:'irgendwann'}],
+    erledigt: er?['Beispiel-Aufgabe erledigt']:[], analyse_antworten:[{frage:'Warum liegt die SKG-Post seit 3 Tagen?',antwort:'Vermutlich Klemme 4 (das Doofe dran): eine unangenehme Rückfrage. Der mutige Schritt ist ein einziger Satz – isolier genau den.'}]}});
+  const lp=[{titel:'Citrix Forti-Token aktivieren',dienst:true,frist:'bis Mi, 23.07.',einordnung:'Aufgabe',tipp:'Nur die IT-Mail öffnen und den Link anklicken – Rest führt dich das Portal.',verwandte:['Homeoffice-Zugang']},
+            {titel:'SKG/DKB-Post beantworten',frist:'liegt seit 3 Tagen',einordnung:'Aufgabe',tipp:'Brief holen und nur die eine Frage rausschreiben.',verwandte:['Kontowechsel-Notiz']},
+            {titel:'Gabi antworten',frist:'heute',einordnung:'Offener Faden',tipp:'Sprachnachricht statt Text – 60 Sekunden.',verwandte:['Treffen August']}];
+  const days=[...Array(6)].map((_,i)=>new Date(Date.now()-(5-i)*864e5).toISOString());
+  return days.map((d,i)=>mk(d,[15,17,13,12,11,11][i],[3,4,1,2,2,2][i],[1,2,5,3,2,1][i],lp)).reverse();
+}
+
+function demoSupps(){
+  PLAN=[{name:'Vitamin D3',typ:'supplement',dosis:2000,einheit:'IE',timing:'morgens zum Essen',status:'aktiv',wechselwirkungs_check:'recherchiert'},
+        {name:'Magnesium',typ:'supplement',dosis:300,einheit:'mg',timing:'abends',status:'aktiv',wechselwirkungs_check:'recherchiert'},
+        {name:'Omega-3',typ:'supplement',dosis:1000,einheit:'mg',timing:'mittags',status:'kandidat',wechselwirkungs_check:'offen'}];
+  SLOG=[...Array(9)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-i);
+    return {datum:d.toISOString().slice(0,10),
+      einnahmen:{'Vitamin D3':i%4!==2,'Magnesium':i%3!==1},
+      befinden:{'Energie':[7,6,4,7,8,5,6,7,6][i],'Schlaf':[8,7,5,6,8,6,7,8,7][i]},
+      alkohol:[0,0,2,0,0,3,0,0,1][i], erfasst:true};});
+}
+
+initAuth();
+</script>
+</body>
+</html>
